@@ -1,0 +1,21 @@
+name: Publicar APK
+on:
+  push:
+    paths:
+      - ".github/workflows/apk.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar jogo
+        run: cat partes/apk-*.txt | base64 -d > Espada_da_Lua_Aurea.apk
+      - name: Disponibilizar APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view v1.1 >/dev/null 2>&1 || gh release create v1.1 --title "Espada da Lua Áurea 1.1" --notes "Versão para Android"
+          gh release upload v1.1 Espada_da_Lua_Aurea.apk --clobber
